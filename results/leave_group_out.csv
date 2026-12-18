@@ -1,0 +1,8 @@
+fold,0,DWT c,2,DWT lambda,1.8577,DWT val F1,0.4412,R3M c,4,R3M lambda,1.0741,R3M val F1,0.2846
+fold,1,DWT c,2,DWT lambda,2.2299,DWT val F1,0.4633,R3M c,0.25,R3M lambda,0.5174,R3M val F1,0.2983
+fold,2,DWT c,0.25,DWT lambda,0.621,DWT val F1,0.4043,R3M c,1,R3M lambda,1.5476,R3M val F1,0.2914
+fold,3,DWT c,4,DWT lambda,0.7454,DWT val F1,0.3861,R3M c,4,R3M lambda,1.0741,R3M val F1,0.2761
+test,DWT-KTS,F1,0.3351,mean m,5.0,,
+test,R3M-KTS,F1,0.2712,mean m,6.86,DWT-KTS minus,"+0.0639 [-0.0020, +0.1306]",groups higher/equal/lower,17/1/6
+test,R3M-KTS at DWT counts,F1,0.2349,mean m,5.0,DWT-KTS minus,"+0.1002 [+0.0464, +0.1604]",groups higher/equal/lower,14/9/1
+test,Uniform,F1,0.1813,mean m,5.0,DWT-KTS minus,"+0.1538 [+0.0791, +0.2295]",groups higher/equal/lower,17/3/4

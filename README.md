@@ -14,13 +14,16 @@ Everything runs on a CPU.
 ### Highlights
 
 - **Segmentation makes the IRL reward see order.** A pooled reward cannot tell an expert from the same demonstration with
-  two subtasks swapped (AUC 0.498, chance). With 20 DWT-KTS phases the learned reward reaches **AUC 0.916**
-  (+0.418 [0.378, 0.454]); over all negatives, 0.898 → 0.988.
-- **Robust to the pace of the expert.** When one subtask is played at half or double speed, content-based DWT-KTS phases
-  keep AUC 0.701, while uniform phases drop to 0.622 (+0.079 [0.034, 0.118]).
+  two subtasks swapped (AUC 0.492, chance). With 20 DWT-KTS phases the learned reward reaches **AUC 0.926**
+  (+0.434 [0.393, 0.472], all 24 task groups); swaps at random positions give the same picture.
+- **Time and content phases are complementary.** Uniform phases detect reordering best on Kitchen, where demonstrations
+  of a task run at a similar pace; content-placed DWT-KTS phases hold up when the pace changes (+0.082 [0.041, 0.120] at
+  20 phases). Concatenating both keeps the order sensitivity and adds pace robustness (+0.055 [0.026, 0.086]).
 - **Accurate boundaries without a trained encoder.** Boundary F1 **0.401**, vs 0.206 for KTS on R3M features
   (ResNet-50, Ego4D) and 0.215 for uniform cuts at the same counts; 0.326 / 0.333 vs 0.117 / 0.174 for UVD at its own
-  counts. Everything runs on a CPU (≈ 2 ms per demonstration for the KTS dynamic program).
+  counts. The ranking holds for task groups unseen during selection, and other wavelets or multi-scale pyramids work
+  as well. Everything runs on a CPU (≈ 9 ms per frame for the descriptor vs ≈ 55 ms for R3M; ≈ 6 ms per demonstration
+  for KTS).
 
 <p align="center"><a href="#segmentation-samples">Samples</a> · <a href="#results">Results</a> · <a href="#baselines">Baselines</a> · <a href="#usage">Usage</a> (<a href="#2-data">data</a>, <a href="#3-run-the-experiments">experiments</a>, <a href="#4-outputs">outputs</a>) · <a href="#citation">Citation</a></p>
 
@@ -81,26 +84,35 @@ official R3M weights (see [Baselines](#baselines)).
 **Phase-indexed IRL reward.** For each task group, max-margin IRL learns a reward from its validation demonstrations
 against a policy bank (the other 23 task orders and time-reversed demonstrations). On held-out test demonstrations we
 measure how well the reward ranks the expert above (i) other task orders, (ii) the expert with two adjacent subtasks
-swapped, the case in which a pooled reward cancels out, and (iii) the same swap against an expert played at a changed
-pace. AUC, 24 task groups × 5 perturbation seeds, per-phase mean features.
+swapped, the case in which a pooled reward cancels out, (iii) the same swap against an expert played at a changed pace,
+and (iv, v) the same two perturbations on windows of a quarter of the demonstration at random positions, which do not
+use the reference cuts. AUC, 24 task groups × 5 perturbation seeds, per-phase mean features
+(`scripts/13_irl_granularity.py`).
 
 <table>
-  <tr><th width="280" align="left">Segmentation of the reward</th><th width="170" align="center">vs other task orders</th><th width="170" align="center">vs order-swapped</th><th width="200" align="center">pace-changed vs order-swapped</th></tr>
-  <tr><td align="left">No segmentation (pooled reward)</td><td align="center">0.924</td><td align="center">0.498</td><td align="center">0.485</td></tr>
-  <tr><td align="left">Uniform, 4 phases</td><td align="center">0.996</td><td align="center">0.865</td><td align="center">0.726</td></tr>
-  <tr><td align="left">Uniform, 20 phases</td><td align="center">1.000</td><td align="center">0.949</td><td align="center">0.622</td></tr>
-  <tr><td align="left"><b>DWT-KTS, 4 phases</b></td><td align="center">0.997</td><td align="center">0.791</td><td align="center">0.686</td></tr>
-  <tr><td align="left"><b>DWT-KTS, 20 phases</b></td><td align="center">0.998</td><td align="center">0.916</td><td align="center"><b>0.701</b></td></tr>
-  <tr><td align="left">Reference cuts, 4 phases (upper bound)</td><td align="center">0.996</td><td align="center">0.870</td><td align="center">0.871</td></tr>
+  <tr><th width="230" align="left">Phases of the reward</th><th align="center">(i) other orders</th><th align="center">(ii) swapped</th><th align="center">(iii) paced vs swapped</th><th align="center">(iv) random swap</th><th align="center">(v) random pace vs swap</th></tr>
+  <tr><td align="left">No segmentation (pooled)</td><td align="center">0.924</td><td align="center">0.492</td><td align="center">0.501</td><td align="center">0.507</td><td align="center">0.472</td></tr>
+  <tr><td align="left">Uniform, 4</td><td align="center">0.996</td><td align="center">0.884</td><td align="center">0.752</td><td align="center">0.922</td><td align="center">0.809</td></tr>
+  <tr><td align="left">Uniform, 20</td><td align="center">1.000</td><td align="center">0.961</td><td align="center">0.625</td><td align="center">0.970</td><td align="center">0.733</td></tr>
+  <tr><td align="left">DWT-KTS, penalty-selected</td><td align="center">0.993</td><td align="center">0.749</td><td align="center">0.682</td><td align="center">0.726</td><td align="center">0.673</td></tr>
+  <tr><td align="left">DWT-KTS, 4</td><td align="center">0.997</td><td align="center">0.788</td><td align="center">0.683</td><td align="center">0.754</td><td align="center">0.676</td></tr>
+  <tr><td align="left">DWT-KTS, 20</td><td align="center">0.998</td><td align="center">0.926</td><td align="center">0.706</td><td align="center">0.904</td><td align="center">0.765</td></tr>
+  <tr><td align="left"><b>Uniform + DWT-KTS, 20</b></td><td align="center">1.000</td><td align="center">0.952</td><td align="center">0.680</td><td align="center">0.958</td><td align="center"><b>0.774</b></td></tr>
+  <tr><td align="left">Reference cuts, 4</td><td align="center">0.996</td><td align="center">0.882</td><td align="center">0.882</td><td align="center">1.000</td><td align="center">0.524</td></tr>
 </table>
 
-- Segmenting the reward is what makes order errors visible: DWT-KTS (20 phases) minus no segmentation is
-  +0.418 [0.378, 0.454] against order-swapped demonstrations and +0.216 [0.148, 0.285] when the expert's pace also changes.
-- Cuts that follow the content keep the reward stable when the pace changes: DWT-KTS minus uniform at 20 phases is
-  +0.079 [0.034, 0.118] there, while uniform phases are slightly better when every demonstration runs at the same pace
-  (−0.033 [−0.063, −0.005]).
-- Reference cuts reach 0.871 under a pace change, +0.185 [0.113, 0.265] above DWT-KTS with 4 phases, so more accurate
-  cuts translate directly into a better reward.
+<p align="center"><img src="assets/fig_irl_granularity.png" alt="Reward AUC against the number of phases" width="100%"></p>
+
+- Phase indexing removes the cancellation: DWT-KTS (20 phases) minus no segmentation is +0.434 [0.393, 0.472] against
+  swapped subtasks (24 of 24 groups) and +0.397 against swaps at random positions.
+- Uniform phases detect reordering better than DWT-KTS phases at every count: on Kitchen, demonstrations of a task run
+  at a similar pace, and a content-placed segmentation is recomputed on the reordered demonstration.
+- When the pace changes, content wins at fine granularity: DWT-KTS minus uniform at 20 phases is +0.082 [0.041, 0.120]
+  in case (iii). Concatenating both phase features at 20 phases keeps the order sensitivity of uniform phases
+  (−0.010 [−0.029, 0.006]) and adds pace robustness (+0.055 [0.026, 0.086] in (iii), +0.041 [0.008, 0.072] in (v)).
+- Reference cuts reach 0.882 under a pace change, +0.199 [0.129, 0.276] above DWT-KTS with 4 phases: better boundaries
+  are the most direct way to a better reward. Without time-reversed experts in the bank, AUCs in (ii)–(v) change by at
+  most 0.03.
 
 <details>
 <summary>Figures: per-task-group distributions and the descriptor ablation</summary>
@@ -113,7 +125,8 @@ segmented with the same KTS at the same counts.
 
 <p align="center"><img src="assets/fig_irl.png" alt="IRL reward AUC" width="100%"></p>
 
-AUC of the learned phase-indexed reward (per-phase mean features), same layout; the dashed line is chance.
+AUC of the learned phase-indexed reward from `scripts/07_irl_scorer.py` (first version of the evaluation, three
+negatives), same layout; the dashed line is chance.
 
 </details>
 
@@ -126,11 +139,25 @@ AUC of the learned phase-indexed reward (per-phase mean features), same layout; 
   <tr><td align="left">Histogram, gradient and colour moments only, 63-D</td><td align="center">0.390</td><td align="center">+0.010 [−0.108, 0.127]</td></tr>
   <tr><td align="left">Ours + KPCA (manuscript R1 front end)</td><td align="center">0.399</td><td align="center">+0.001 [−0.007, 0.010]</td></tr>
   <tr><td align="left">Ours + temporal differences, 1503-D</td><td align="center">0.350</td><td align="center">+0.051 [0.006, 0.096]</td></tr>
+  <tr><td align="left">Haar / db2 / sym4 / coif1 / bior2.2 wavelet</td><td align="center">0.427 / 0.377 / 0.447 / 0.435 / 0.443</td><td align="center">all intervals include 0</td></tr>
+  <tr><td align="left">Laplacian pyramid, 237-D</td><td align="center">0.441</td><td align="center">−0.040 [−0.103, 0.022]</td></tr>
+  <tr><td align="left">Gaussian derivatives on a Gaussian pyramid, 501-D</td><td align="center">0.447</td><td align="center">−0.046 [−0.121, 0.021]</td></tr>
   <tr><td align="left">Raw pixels, 16 × 16</td><td align="center">0.181</td><td align="center">+0.220 [0.127, 0.320]</td></tr>
+  <tr><td align="left">Raw pixels, 32 × 32</td><td align="center">0.183</td><td align="center">+0.217 [0.125, 0.315]</td></tr>
   <tr><td align="left">HOG</td><td align="center">0.087</td><td align="center">+0.314 [0.233, 0.392]</td></tr>
 </table>
 
+Any multi-scale band statistic works (db4 was fixed before any experiment; `scripts/12_multiscale_ablation.py`);
+single-scale raw pixels do not.
+
 **Robustness checks**
+
+- *Task groups unseen during selection* (`scripts/11_leave_group_out.py`). The 24 groups are split into 4 folds; c and λ
+  are selected on the validation demonstrations of the other 18 groups. DWT-KTS 0.335 (5.0 segments), R3M-KTS with its
+  own settings 0.271 (+0.064 [−0.002, 0.131], 17 of 24 groups higher), uniform at the same counts 0.181
+  (+0.154 [0.079, 0.230]).
+- *UVD over its own settings* (`scripts/14_uvd_sweep_runtime.py`). Over 9 minimum intervals × 5 smoothing bandwidths,
+  the validation-selected UVD reaches 0.181 on test; the best setting chosen on test itself reaches 0.184.
 
 - *Settings tuned for R3M.* Repeating the validation search on the R3M features selects c = 0.5, λ = 0.89; R3M-KTS
   then reaches 0.276 at its own counts (4.9 segments), still 0.125 [0.086, 0.167] below DWT-KTS
@@ -223,6 +250,11 @@ bash run_all.sh
   <tr><td align="left"><code>08_make_figures.py</code></td><td align="left">figures and GIFs in <code>assets/</code></td><td align="center">1 min</td></tr>
   <tr><td align="left"><code>09_tolerance.py</code></td><td align="left">boundary F1 at tolerances ±2 to ±15 frames</td><td align="center">&lt;1 min</td></tr>
   <tr><td align="left"><code>10_r3m_own_selection.py</code></td><td align="left">R3M-KTS with its own validation-selected settings</td><td align="center">&lt;1 min</td></tr>
+  <tr><td align="left"><code>11_leave_group_out.py</code></td><td align="left">settings selected without the test task groups (4 folds)</td><td align="center">1 min</td></tr>
+  <tr><td align="left"><code>12_multiscale_ablation.py</code></td><td align="left">other wavelets, Laplacian pyramid, Gaussian derivatives, raw 32 × 32</td><td align="center">25 min</td></tr>
+  <tr><td align="left"><code>13_irl_granularity.py</code></td><td align="left">reward AUC vs number of phases, random-window perturbations, dual phases</td><td align="center">8 min</td></tr>
+  <tr><td align="left"><code>14_uvd_sweep_runtime.py</code></td><td align="left">UVD over its settings; CPU time of descriptor, R3M and KTS</td><td align="center">3 min</td></tr>
+  <tr><td align="left"><code>15_fig_irl_granularity.py</code></td><td align="left">figure of reward AUC against the number of phases</td><td align="center">&lt;1 min</td></tr>
 </table>
 
 Data go to `./data` unless `WKIRL_DATA` points elsewhere. Using the method on your own frames:
@@ -242,11 +274,14 @@ cuts = segment(sequence_descriptor(frames))   # frames: (N, H, W, 3) uint8 -> li
   <tr><td><code>per_episode_f1.csv</code>, <code>cuts_test.json</code></td><td>F1 and cut positions of every test demonstration</td></tr>
   <tr><td><code>irl_scorer.csv</code>, <code>irl_paired.csv</code>, <code>irl_scorer_per_group.csv</code></td><td>IRL reward AUC, paired comparisons, per task group</td></tr>
   <tr><td><code>tolerance_test.csv</code>, <code>r3m_own_selection.csv</code></td><td>tolerance sensitivity; R3M-KTS with its own settings</td></tr>
+  <tr><td><code>leave_group_out.csv</code>, <code>multiscale_ablation.csv</code></td><td>unseen-task-group check; multi-scale decomposition ablation</td></tr>
+  <tr><td><code>irl_granularity*.csv</code></td><td>reward AUC for 2–20 phases, random-window perturbations, bank without reversed experts</td></tr>
+  <tr><td><code>uvd_sweep.csv</code>, <code>runtime.csv</code></td><td>UVD over its settings; CPU time</td></tr>
 </table>
 
 ```
 wkirl/            descriptor.py  segmentation.py  irl.py  metrics.py  baselines.py  legacy.py
-scripts/          01_download.py ... 10_r3m_own_selection.py
+scripts/          01_download.py ... 15_fig_irl_granularity.py
 configs/          selected.json (written by 05)
 results/          CSV and JSON outputs
 assets/           figures and GIFs used in this README

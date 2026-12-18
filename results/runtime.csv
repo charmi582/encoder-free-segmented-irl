@@ -1,0 +1,4 @@
+descriptor ms per frame,9.34
+"R3M ResNet-50 ms per frame (CPU, 2 threads)",55.09
+"KTS (kernel + DP, all m) ms per demonstration",5.55
+frames per demonstration (mean of 5),198.8

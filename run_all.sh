@@ -12,3 +12,8 @@ python 07_irl_scorer.py
 python 08_make_figures.py
 python 09_tolerance.py
 python 10_r3m_own_selection.py
+python 11_leave_group_out.py
+python 12_multiscale_ablation.py
+python 13_irl_granularity.py
+python 14_uvd_sweep_runtime.py
+python 15_fig_irl_granularity.py
