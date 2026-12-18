@@ -1,0 +1,7 @@
+{
+  "descriptor": "full",
+  "smoothing": 1,
+  "bandwidth": 2,
+  "lam": 1.8577,
+  "val_F1": 0.4164
+}

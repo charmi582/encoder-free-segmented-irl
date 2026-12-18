@@ -1,0 +1,5 @@
+setting,method,F1,diff_vs_DWT-KTS,ci_lo,ci_hi
+penalty-selected counts (mean m = 3.30),DWT-KTS (ours),0.4006,,,
+penalty-selected counts (mean m = 3.30),R3M-KTS,0.2061,-0.1944,-0.2771,-0.1144
+penalty-selected counts (mean m = 3.30),Uniform,0.2145,-0.1861,-0.2819,-0.0956
+penalty-selected counts (mean m = 3.30),Random (1000 draws),0.1201,-0.2805,-0.3544,-0.2066

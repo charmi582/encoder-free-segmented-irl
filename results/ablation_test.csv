@@ -1,0 +1,8 @@
+setting,method,F1,diff_vs_DWT-KTS,ci_lo,ci_hi
+ablation at the selected counts,DWT-KTS (ours),0.4006,,,
+ablation at the selected counts,wavelet sub-bands only (438-D),0.3968,-0.0038,-0.03,0.0169
+ablation at the selected counts,non-wavelet part only (63-D),0.3903,-0.0103,-0.1271,0.1083
+ablation at the selected counts,HOG,0.0869,-0.3137,-0.3921,-0.2331
+ablation at the selected counts,raw pixels 16x16,0.1805,-0.2201,-0.3198,-0.1265
+ablation at the selected counts,+ temporal differences (1503-D),0.3499,-0.0507,-0.0963,-0.0056
+ablation at the selected counts,with KPCA (R1 front end),0.3994,-0.0012,-0.0104,0.0069

@@ -1,0 +1,15 @@
+feature expectation,segmentation,expert vs other task orders,expert vs order-swapped,paced expert vs order-swapped,all
+phase-mean,NoSeg,0.9238,0.4978,0.4851,0.8975
+phase-mean,Uniform4,0.9961,0.8651,0.7259,0.9871
+phase-mean,Uniform20,0.9998,0.9491,0.6223,0.9892
+phase-mean,KTS4,0.9968,0.791,0.6859,0.9775
+phase-mean,KTS-lambda,0.9932,0.7376,0.6834,0.9752
+phase-mean,KTS20,0.9982,0.9156,0.7013,0.9876
+phase-mean,Oracle4,0.9961,0.8704,0.8708,0.9908
+discounted,NoSeg,0.9483,0.613,0.6079,0.9319
+discounted,Uniform4,0.9921,0.8612,0.6985,0.9733
+discounted,Uniform20,0.9949,0.9244,0.5608,0.9461
+discounted,KTS4,0.979,0.8445,0.705,0.9383
+discounted,KTS-lambda,0.9868,0.7163,0.636,0.9582
+discounted,KTS20,0.9667,0.8518,0.6663,0.9285
+discounted,Oracle4,0.9877,0.8234,0.7907,0.9747

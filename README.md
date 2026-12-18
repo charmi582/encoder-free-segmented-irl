@@ -1,0 +1,232 @@
+# Encoder-Free Temporal Segmentation for Long-Horizon Inverse Reinforcement Learning
+
+Code for "Encoder-Free Temporal Segmentation for Long-Horizon Inverse Reinforcement Learning" (Chia-Hsuan Chang,
+Hsien-Chu Wu), National Chin-Yi University of Technology.
+
+A reward pooled over a whole long-horizon demonstration lets the differences between its stages cancel out. We cut each
+demonstration into phases without training any visual encoder: every frame is described by statistics of its 2D discrete
+wavelet transform, kernel temporal segmentation (KTS) finds the cut positions, and a penalty chosen on held-out data sets
+the number of phases. Max-margin inverse reinforcement learning (IRL) then learns one reward weight vector per phase.
+Everything runs on a CPU.
+
+<p align="center"><img src="assets/fig1_overview.png" alt="Overview of the pipeline" width="100%"></p>
+
+<p align="center"><a href="#segmentation-samples">Samples</a> · <a href="#results">Results</a> · <a href="#baselines">Baselines</a> · <a href="#usage">Usage</a> (<a href="#2-data">data</a>, <a href="#3-run-the-experiments">experiments</a>, <a href="#4-outputs">outputs</a>) · <a href="#citation">Citation</a></p>
+
+## Segmentation samples
+
+FrankaKitchen test demonstrations (never used for any choice of settings). The tracks show the reference subtask
+boundaries, our cuts (DWT-KTS) and two comparisons at the same number of segments; the red line is the current frame.
+
+**Median-F1 test demonstration**
+
+<p align="center"><img src="assets/demo/kitchen_test_1.gif" alt="Median test demonstration" width="100%"></p>
+
+**Best test demonstration**
+
+<p align="center"><img src="assets/demo/kitchen_test_2.gif" alt="Best test demonstration" width="100%"></p>
+
+<details>
+<summary>Static view: subtask frames, cut tracks and the frame kernel that KTS partitions</summary>
+<br>
+<p align="center"><img src="assets/fig_example.png" alt="Static example" width="100%"></p>
+
+Top: one frame from the middle of each reference subtask. Bottom: cut tracks (dashed lines: reference cuts). Right:
+the RBF kernel between all pairs of frames of the same demonstration; DWT-KTS segments are outlined in white and the
+reference cuts are marked in orange on the edges. Bright blocks on the diagonal are visually consistent phases.
+
+</details>
+
+## Results
+
+All numbers are on the 113 FrankaKitchen test demonstrations (24 task groups). Every setting was chosen on the 100
+validation demonstrations before the test split was scored. Boundary F1 uses a ±5-frame tolerance with one-to-one
+matching and weights every task group equally; brackets are 95% paired bootstrap intervals over task groups.
+
+**Boundary F1 at the segment count chosen by the penalty** (3.3 segments on average; the reference has 4)
+
+<table>
+  <tr><th width="300" align="left">Method</th><th width="140" align="center">Trained encoder</th><th width="110" align="center">Boundary F1</th><th width="260" align="center">Ours minus method</th></tr>
+  <tr><td align="left"><b>DWT-KTS (ours)</b></td><td align="center">none</td><td align="center"><b>0.401</b></td><td align="center">–</td></tr>
+  <tr><td align="left">R3M-KTS (same KTS on R3M features)</td><td align="center">ResNet-50, Ego4D</td><td align="center">0.206</td><td align="center">+0.194 [0.114, 0.277]</td></tr>
+  <tr><td align="left">Uniform segmentation</td><td align="center">none</td><td align="center">0.215</td><td align="center">+0.186 [0.096, 0.282]</td></tr>
+  <tr><td align="left">Random cuts (1,000 draws)</td><td align="center">none</td><td align="center">0.120</td><td align="center">+0.281 [0.207, 0.354]</td></tr>
+</table>
+
+**Boundary F1 at the segment counts produced by UVD**
+
+<table>
+  <tr><th width="300" align="left">Method</th><th width="250" align="center">UVD interval 18 (7.3 segments)</th><th width="250" align="center">UVD interval 3 (9.6 segments)</th></tr>
+  <tr><td align="left"><b>DWT-KTS (ours)</b></td><td align="center"><b>0.326</b></td><td align="center"><b>0.333</b></td></tr>
+  <tr><td align="left">R3M-KTS</td><td align="center">0.268 (+0.058 [0.030, 0.089])</td><td align="center">0.269 (+0.064 [0.033, 0.096])</td></tr>
+  <tr><td align="left">UVD (R3M features)</td><td align="center">0.117 (+0.210 [0.148, 0.263])</td><td align="center">0.174 (+0.160 [0.103, 0.217])</td></tr>
+  <tr><td align="left">Uniform segmentation</td><td align="center">0.193 (+0.133 [0.072, 0.190])</td><td align="center">0.282 (+0.052 [0.005, 0.094])</td></tr>
+  <tr><td align="left">Random cuts</td><td align="center">0.176</td><td align="center">0.184</td></tr>
+</table>
+
+Brackets: ours minus the method. UVD is our re-implementation of the algorithm in Appendix A.1 of the UVD paper on the
+official R3M weights (see [Baselines](#baselines)).
+
+**Phase-indexed IRL reward.** For each task group, max-margin IRL learns a reward from its validation demonstrations
+against a policy bank (the other 23 task orders and time-reversed demonstrations). On held-out test demonstrations we
+measure how well the reward ranks the expert above (i) other task orders, (ii) the expert with two adjacent subtasks
+swapped, the case in which a pooled reward cancels out, and (iii) the same swap against an expert played at a changed
+pace. AUC, 24 task groups × 5 perturbation seeds, per-phase mean features.
+
+<table>
+  <tr><th width="280" align="left">Segmentation of the reward</th><th width="170" align="center">vs other task orders</th><th width="170" align="center">vs order-swapped</th><th width="200" align="center">pace-changed vs order-swapped</th></tr>
+  <tr><td align="left">No segmentation (pooled reward)</td><td align="center">0.924</td><td align="center">0.498</td><td align="center">0.485</td></tr>
+  <tr><td align="left">Uniform, 4 phases</td><td align="center">0.996</td><td align="center">0.865</td><td align="center">0.726</td></tr>
+  <tr><td align="left">Uniform, 20 phases</td><td align="center">1.000</td><td align="center">0.949</td><td align="center">0.622</td></tr>
+  <tr><td align="left"><b>DWT-KTS, 4 phases</b></td><td align="center">0.997</td><td align="center">0.791</td><td align="center">0.686</td></tr>
+  <tr><td align="left"><b>DWT-KTS, 20 phases</b></td><td align="center">0.998</td><td align="center">0.916</td><td align="center"><b>0.701</b></td></tr>
+  <tr><td align="left">Reference cuts, 4 phases (upper bound)</td><td align="center">0.996</td><td align="center">0.870</td><td align="center">0.871</td></tr>
+</table>
+
+- Segmenting the reward is what makes order errors visible: DWT-KTS (20 phases) minus no segmentation is
+  +0.418 [0.378, 0.454] against order-swapped demonstrations and +0.216 [0.148, 0.285] when the expert's pace also changes.
+- Cuts that follow the content keep the reward stable when the pace changes: DWT-KTS minus uniform at 20 phases is
+  +0.079 [0.034, 0.118] there, while uniform phases are slightly better when every demonstration runs at the same pace
+  (−0.033 [−0.063, −0.005]).
+- Reference cuts reach 0.871 under a pace change, +0.185 [0.113, 0.265] above DWT-KTS with 4 phases, so more accurate
+  cuts translate directly into a better reward.
+
+<details>
+<summary>Figures: per-task-group distributions and the descriptor ablation</summary>
+<br>
+<p align="center"><img src="assets/fig_segmentation.png" alt="Boundary F1" width="100%"></p>
+
+Boundary F1 on the test split. Large markers: mean over task groups with its 95% bootstrap interval; small points:
+the 24 task-group means. (a) at the penalty-selected counts; (b) at UVD-matched counts; (c) other frame descriptors
+segmented with the same KTS at the same counts.
+
+<p align="center"><img src="assets/fig_irl.png" alt="IRL reward AUC" width="100%"></p>
+
+AUC of the learned phase-indexed reward (per-phase mean features), same layout; the dashed line is chance.
+
+</details>
+
+**Descriptor ablation** (same KTS, same counts as the first table)
+
+<table>
+  <tr><th width="380" align="left">Frame descriptor</th><th width="110" align="center">Boundary F1</th><th width="250" align="center">Ours minus variant</th></tr>
+  <tr><td align="left"><b>Wavelet descriptor, 501-D (ours)</b></td><td align="center"><b>0.401</b></td><td align="center">–</td></tr>
+  <tr><td align="left">Wavelet sub-band statistics only, 438-D</td><td align="center">0.397</td><td align="center">+0.004 [−0.017, 0.030]</td></tr>
+  <tr><td align="left">Histogram, gradient and colour moments only, 63-D</td><td align="center">0.390</td><td align="center">+0.010 [−0.108, 0.127]</td></tr>
+  <tr><td align="left">Ours + KPCA (manuscript R1 front end)</td><td align="center">0.399</td><td align="center">+0.001 [−0.007, 0.010]</td></tr>
+  <tr><td align="left">Ours + temporal differences, 1503-D</td><td align="center">0.350</td><td align="center">+0.051 [0.006, 0.096]</td></tr>
+  <tr><td align="left">Raw pixels, 16 × 16</td><td align="center">0.181</td><td align="center">+0.220 [0.127, 0.320]</td></tr>
+  <tr><td align="left">HOG</td><td align="center">0.087</td><td align="center">+0.314 [0.233, 0.392]</td></tr>
+</table>
+
+<details>
+<summary>Changes from the earlier manuscript version (R1)</summary>
+
+- **Penalty chosen on validation data.** With the earlier fixed λ = 0.25, 110 of the 113 test demonstrations reached
+  the cap of 20 segments (F1 0.255, uniform at the same counts 0.261; both reproduced exactly by
+  `scripts/06_eval_segmentation.py`). Choosing λ on the validation split gives 3.3 segments on average and F1 0.401.
+- **KPCA removed.** KTS already measures similarity with an RBF kernel; the extra KPCA step changes F1 by 0.001.
+- **Per-phase mean reward features** alongside the discounted feature expectation; they are less sensitive to the pace
+  of a demonstration (AUC over all negatives +0.017 [0.009, 0.026]).
+
+</details>
+
+## Baselines
+
+<table>
+  <tr><th width="110" align="left">Method</th><th width="560" align="left">Paper</th><th width="170" align="center">Code</th></tr>
+  <tr><td align="left">UVD</td><td align="left">Zhang et al., <a href="https://arxiv.org/abs/2310.08581">Universal Visual Decomposer: Long-Horizon Manipulation Made Easy</a>, ICRA 2024</td><td align="center"><a href="https://github.com/zcczhang/UVD">official</a> · <a href="wkirl/baselines.py">re-implemented</a></td></tr>
+  <tr><td align="left">R3M</td><td align="left">Nair et al., <a href="https://arxiv.org/abs/2203.12601">R3M: A Universal Visual Representation for Robot Manipulation</a>, CoRL 2022</td><td align="center"><a href="https://github.com/facebookresearch/r3m">official</a> · <a href="https://huggingface.co/surajnair/r3m-50">weights</a></td></tr>
+  <tr><td align="left">KTS</td><td align="left">Potapov et al., <a href="https://doi.org/10.1007/978-3-319-10599-4_35">Category-Specific Video Summarization</a>, ECCV 2014</td><td align="center"><a href="wkirl/segmentation.py">exact DP</a></td></tr>
+  <tr><td align="left">Max-margin IRL</td><td align="left">Abbeel and Ng, <a href="https://doi.org/10.1145/1015330.1015430">Apprenticeship Learning via Inverse Reinforcement Learning</a>, ICML 2004</td><td align="center"><a href="wkirl/irl.py">projection method</a></td></tr>
+</table>
+
+UVD settings follow the official configuration: R3M ResNet-50 embeddings, Nadaraya–Watson smoothing with γ = 0.08,
+`min_interval` 18 and 3, milestone t mapped to boundary t + 1. R3M-KTS runs our KTS front end on the same R3M
+embeddings. The KTS dynamic program gives the same cuts as `ruptures.KernelCPD` and runs in about 2 ms per demonstration.
+
+## Usage
+
+### 1. Installation
+
+```bash
+pip install -r requirements.txt
+```
+
+Python ≥ 3.10. No GPU is needed; PyTorch is used only for the R3M baseline.
+
+### 2. Data
+
+<table>
+  <tr><th width="210" align="left">Data set</th><th width="170" align="center">Source</th><th width="90" align="center">Size</th><th width="70" align="center">Dev</th><th width="70" align="center">Val</th><th width="70" align="center">Test</th><th width="160" align="center">Task groups</th></tr>
+  <tr><td align="left">FrankaKitchen demonstrations</td><td align="center"><a href="https://huggingface.co/datasets/zcczhang/UVD">zcczhang/UVD</a></td><td align="center">10.9 GB</td><td align="center">300</td><td align="center">100</td><td align="center">113</td><td align="center">24 (4 subtasks each)</td></tr>
+</table>
+
+```bash
+python scripts/01_download.py         # Kitchen archive (SHA-256 checked) + R3M weights
+python scripts/02_prepare_kitchen.py  # validation/test episodes, 128x128 frames, reference cuts
+```
+
+The split is deterministic: within each task group, demonstrations are ranked by SHA256(`582:` + archive path) and
+split 60 / 20 / 20 (floor). A reference cut is placed at t + 1 for every step t at which `completed_tasks` increases.
+Every test demonstration has 3 reference cuts. Pickles are read with an allow-list unpickler.
+
+### 3. Run the experiments
+
+```bash
+bash run_all.sh
+```
+
+<table>
+  <tr><th width="300" align="left">Script</th><th width="420" align="left">What it does</th><th width="120" align="center">Time (2 CPU cores)</th></tr>
+  <tr><td align="left"><code>03_features.py</code></td><td align="left">wavelet descriptor, raw pixels and HOG for every frame</td><td align="center">9 min</td></tr>
+  <tr><td align="left"><code>04_r3m_embed.py</code></td><td align="left">R3M embeddings of the test frames (baselines only)</td><td align="center">58 min</td></tr>
+  <tr><td align="left"><code>05_select_on_validation.py</code></td><td align="left">grid search on the validation split → <code>configs/selected.json</code></td><td align="center">1 min</td></tr>
+  <tr><td align="left"><code>06_eval_segmentation.py</code></td><td align="left">test boundary F1, UVD-matched counts, ablation, R1 reproduction</td><td align="center">9 min</td></tr>
+  <tr><td align="left"><code>07_irl_scorer.py</code></td><td align="left">phase-indexed max-margin IRL reward evaluation</td><td align="center">2 min</td></tr>
+  <tr><td align="left"><code>08_make_figures.py</code></td><td align="left">figures and GIFs in <code>assets/</code></td><td align="center">1 min</td></tr>
+</table>
+
+Data go to `./data` unless `WKIRL_DATA` points elsewhere. Using the method on your own frames:
+
+```python
+from wkirl import sequence_descriptor, segment
+cuts = segment(sequence_descriptor(frames))   # frames: (N, H, W, 3) uint8 -> list of cut indices
+```
+
+### 4. Outputs
+
+<table>
+  <tr><th width="300" align="left">File in <code>results/</code></th><th width="540" align="left">Content</th></tr>
+  <tr><td><code>validation_search.csv</code></td><td>every validation configuration and its F1</td></tr>
+  <tr><td><code>segmentation_test.csv</code>, <code>uvd_matched_test.csv</code></td><td>test boundary F1 with paired bootstrap intervals</td></tr>
+  <tr><td><code>ablation_test.csv</code>, <code>r1_reproduction.csv</code></td><td>descriptor ablation; the earlier fixed-λ setting</td></tr>
+  <tr><td><code>per_episode_f1.csv</code>, <code>cuts_test.json</code></td><td>F1 and cut positions of every test demonstration</td></tr>
+  <tr><td><code>irl_scorer.csv</code>, <code>irl_paired.csv</code>, <code>irl_scorer_per_group.csv</code></td><td>IRL reward AUC, paired comparisons, per task group</td></tr>
+</table>
+
+```
+wkirl/            descriptor.py  segmentation.py  irl.py  metrics.py  baselines.py  legacy.py
+scripts/          01_download.py ... 08_make_figures.py
+configs/          selected.json (written by 05)
+results/          CSV and JSON outputs
+assets/           figures and GIFs used in this README
+```
+
+## Citation
+
+```bibtex
+@article{chang2027encoderfree,
+  title   = {Encoder-Free Temporal Segmentation for Long-Horizon Inverse Reinforcement Learning},
+  author  = {Chang, Chia-Hsuan and Wu, Hsien-Chu},
+  year    = {2027},
+  note    = {Manuscript}
+}
+```
+
+## Acknowledgements
+
+This work was supported by the National Science and Technology Council, Taiwan (NSTC 115-2813-C-167-008-E). The
+FrankaKitchen demonstrations are those released with UVD (Zhang et al., 2024); the sample frames in this README come
+from that release. R3M weights are from Nair et al. (2022). Claude (Anthropic) assisted with the organisation and
+documentation of this repository.

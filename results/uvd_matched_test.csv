@@ -1,0 +1,11 @@
+setting,method,F1,diff_vs_DWT-KTS,ci_lo,ci_hi
+UVD interval 18 (mean m = 7.31),DWT-KTS (ours),0.3262,,,
+UVD interval 18 (mean m = 7.31),UVD (R3M),0.1166,-0.2096,-0.2631,-0.1484
+UVD interval 18 (mean m = 7.31),R3M-KTS,0.2679,-0.0583,-0.0893,-0.0295
+UVD interval 18 (mean m = 7.31),Uniform,0.1931,-0.1332,-0.1902,-0.0722
+UVD interval 18 (mean m = 7.31),Random (1000 draws),0.1762,-0.1501,-0.1919,-0.1029
+UVD interval 3 (mean m = 9.61),DWT-KTS (ours),0.3332,,,
+UVD interval 3 (mean m = 9.61),UVD (R3M),0.1736,-0.1596,-0.2173,-0.103
+UVD interval 3 (mean m = 9.61),R3M-KTS,0.2693,-0.0639,-0.0956,-0.0333
+UVD interval 3 (mean m = 9.61),Uniform,0.2816,-0.0516,-0.0943,-0.0054
+UVD interval 3 (mean m = 9.61),Random (1000 draws),0.184,-0.1492,-0.1808,-0.1164

@@ -1,0 +1,25 @@
+comparison,metric,difference,ci_lo,ci_hi
+mean/KTS-lambda - mean/NoSeg,expert vs order-swapped,0.2399,0.1514,0.3232
+mean/KTS-lambda - mean/NoSeg,paced expert vs order-swapped,0.1982,0.1165,0.2734
+mean/KTS-lambda - mean/NoSeg,all,0.0777,0.0451,0.1141
+mean/KTS4 - mean/NoSeg,expert vs order-swapped,0.2932,0.1905,0.3817
+mean/KTS4 - mean/NoSeg,paced expert vs order-swapped,0.2007,0.1089,0.2881
+mean/KTS4 - mean/NoSeg,all,0.08,0.0469,0.1171
+mean/KTS20 - mean/NoSeg,expert vs order-swapped,0.4178,0.3782,0.4538
+mean/KTS20 - mean/NoSeg,paced expert vs order-swapped,0.2162,0.1478,0.2852
+mean/KTS20 - mean/NoSeg,all,0.0901,0.062,0.1246
+mean/KTS20 - mean/Uniform20,expert vs order-swapped,-0.0334,-0.0629,-0.0048
+mean/KTS20 - mean/Uniform20,paced expert vs order-swapped,0.079,0.0336,0.1176
+mean/KTS20 - mean/Uniform20,all,-0.0016,-0.0042,0.0006
+mean/KTS4 - mean/Uniform4,expert vs order-swapped,-0.0741,-0.1633,0.0022
+mean/KTS4 - mean/Uniform4,paced expert vs order-swapped,-0.04,-0.1046,0.0231
+mean/KTS4 - mean/Uniform4,all,-0.0097,-0.0164,-0.0039
+mean/KTS-lambda - mean/Uniform4,expert vs order-swapped,-0.1275,-0.2109,-0.0603
+mean/KTS-lambda - mean/Uniform4,paced expert vs order-swapped,-0.0425,-0.0925,0.0088
+mean/KTS-lambda - mean/Uniform4,all,-0.0119,-0.0196,-0.0055
+mean/KTS-lambda - disc/KTS-lambda,expert vs order-swapped,0.0214,-0.0625,0.1017
+mean/KTS-lambda - disc/KTS-lambda,paced expert vs order-swapped,0.0473,-0.0215,0.1141
+mean/KTS-lambda - disc/KTS-lambda,all,0.017,0.0088,0.0259
+mean/Oracle4 - mean/KTS4,expert vs order-swapped,0.0794,-0.0109,0.1941
+mean/Oracle4 - mean/KTS4,paced expert vs order-swapped,0.1849,0.1134,0.265
+mean/Oracle4 - mean/KTS4,all,0.0133,0.0074,0.0203

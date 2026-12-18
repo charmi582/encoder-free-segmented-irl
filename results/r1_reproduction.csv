@@ -1,0 +1,4 @@
+setting,method,F1,diff_vs_DWT-KTS,ci_lo,ci_hi
+R1 setting (mean m = 19.97),R1 DWT-KTS,0.2551,,,
+R1 setting (mean m = 19.97),Uniform (same m),0.2612,0.0061,0.0006,0.0123
+R1 setting (mean m = 19.97),final DWT-KTS,0.4006,0.1454,0.0709,0.2197
