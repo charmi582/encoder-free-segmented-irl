@@ -11,6 +11,17 @@ Everything runs on a CPU.
 
 <p align="center"><img src="assets/fig1_overview.png" alt="Overview of the pipeline" width="100%"></p>
 
+### Highlights
+
+- **Segmentation makes the IRL reward see order.** A pooled reward cannot tell an expert from the same demonstration with
+  two subtasks swapped (AUC 0.498, chance). With 20 DWT-KTS phases the learned reward reaches **AUC 0.916**
+  (+0.418 [0.378, 0.454]); over all negatives, 0.898 → 0.988.
+- **Robust to the pace of the expert.** When one subtask is played at half or double speed, content-based DWT-KTS phases
+  keep AUC 0.701, while uniform phases drop to 0.622 (+0.079 [0.034, 0.118]).
+- **Accurate boundaries without a trained encoder.** Boundary F1 **0.401**, vs 0.206 for KTS on R3M features
+  (ResNet-50, Ego4D) and 0.215 for uniform cuts at the same counts; 0.326 / 0.333 vs 0.117 / 0.174 for UVD at its own
+  counts. Everything runs on a CPU (≈ 2 ms per demonstration for the KTS dynamic program).
+
 <p align="center"><a href="#segmentation-samples">Samples</a> · <a href="#results">Results</a> · <a href="#baselines">Baselines</a> · <a href="#usage">Usage</a> (<a href="#2-data">data</a>, <a href="#3-run-the-experiments">experiments</a>, <a href="#4-outputs">outputs</a>) · <a href="#citation">Citation</a></p>
 
 ## Segmentation samples
