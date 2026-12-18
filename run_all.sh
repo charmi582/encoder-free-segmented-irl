@@ -17,3 +17,6 @@ python 12_multiscale_ablation.py
 python 13_irl_granularity.py
 python 14_uvd_sweep_runtime.py
 python 15_fig_irl_granularity.py
+python 16_foundation_embed.py
+python 17_more_baselines.py
+python 18_action_segmentation_baselines.py

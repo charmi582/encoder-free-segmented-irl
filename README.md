@@ -1,13 +1,13 @@
-# Encoder-Free Temporal Segmentation for Long-Horizon Inverse Reinforcement Learning
+# Training-Free Multi-Scale Temporal Segmentation of Manipulation Demonstrations
 
-Code for "Encoder-Free Temporal Segmentation for Long-Horizon Inverse Reinforcement Learning" (Chia-Hsuan Chang,
-Hsien-Chu Wu), National Chin-Yi University of Technology.
+Code for "Training-Free Multi-Scale Temporal Segmentation of Manipulation Demonstrations and Its Role in
+Phase-Indexed Reward Learning" (Chia-Hsuan Chang, Hsien-Chu Wu), National Chin-Yi University of Technology.
 
-A reward pooled over a whole long-horizon demonstration lets the differences between its stages cancel out. We cut each
-demonstration into phases without training any visual encoder: every frame is described by statistics of its 2D discrete
-wavelet transform, kernel temporal segmentation (KTS) finds the cut positions, and a penalty chosen on held-out data sets
-the number of phases. Max-margin inverse reinforcement learning (IRL) then learns one reward weight vector per phase.
-Everything runs on a CPU.
+Multi-step manipulation demonstrations consist of subtasks, and many learning-from-demonstration methods need their
+boundaries. We find them without training any visual encoder: every frame is described by multi-scale statistics of
+its 2D discrete wavelet transform, kernel temporal segmentation (KTS) finds the cut positions, and a penalty chosen on
+held-out data sets the number of segments. We then analyze how these segments enter max-margin inverse reinforcement
+learning (IRL) through a phase-indexed reward. Everything runs on a CPU.
 
 <p align="center"><img src="assets/fig1_overview.png" alt="Overview of the pipeline" width="100%"></p>
 
@@ -19,11 +19,11 @@ Everything runs on a CPU.
 - **Time and content phases are complementary.** Uniform phases detect reordering best on Kitchen, where demonstrations
   of a task run at a similar pace; content-placed DWT-KTS phases hold up when the pace changes (+0.082 [0.041, 0.120] at
   20 phases). Concatenating both keeps the order sensitivity and adds pace robustness (+0.055 [0.026, 0.086]).
-- **Accurate boundaries without a trained encoder.** Boundary F1 **0.401**, vs 0.206 for KTS on R3M features
-  (ResNet-50, Ego4D) and 0.215 for uniform cuts at the same counts; 0.326 / 0.333 vs 0.117 / 0.174 for UVD at its own
-  counts. The ranking holds for task groups unseen during selection, and other wavelets or multi-scale pyramids work
-  as well. Everything runs on a CPU (≈ 9 ms per frame for the descriptor vs ≈ 55 ms for R3M; ≈ 6 ms per demonstration
-  for KTS).
+- **Accurate boundaries without a trained encoder.** Boundary F1 **0.401** (±5 frames). With settings selected on
+  validation data for every representation, KTS on CLIP ViT-B/32, DINOv2 ViT-S/14 and R3M features reaches 0.377, 0.308
+  and 0.276; on the wavelet features KTS also beats PELT, TW-FINCH and ABD. At UVD's own counts: 0.326 / 0.333 vs
+  0.117 / 0.174 for UVD. The ranking holds for task groups unseen during selection, and other wavelets or multi-scale
+  pyramids work as well. Everything runs on a CPU (≈ 9 ms per frame for the descriptor vs ≈ 55 ms for R3M).
 
 <p align="center"><a href="#segmentation-samples">Samples</a> · <a href="#results">Results</a> · <a href="#baselines">Baselines</a> · <a href="#usage">Usage</a> (<a href="#2-data">data</a>, <a href="#3-run-the-experiments">experiments</a>, <a href="#4-outputs">outputs</a>) · <a href="#citation">Citation</a></p>
 
@@ -150,6 +150,31 @@ negatives), same layout; the dashed line is chance.
 Any multi-scale band statistic works (db4 was fixed before any experiment; `scripts/12_multiscale_ablation.py`);
 single-scale raw pixels do not.
 
+**Further baselines** (`scripts/16_foundation_embed.py`, `17_more_baselines.py`, `18_action_segmentation_baselines.py`)
+
+<table>
+  <tr><th align="left">Representation (KTS, own validation-selected settings)</th><th align="center">F1 (segments)</th><th align="center">DWT-KTS minus</th></tr>
+  <tr><td><b>2D-DWT, 501-D (ours)</b></td><td align="center"><b>0.401 (3.3)</b></td><td align="center">–</td></tr>
+  <tr><td>CLIP ViT-B/32</td><td align="center">0.377 (9.1)</td><td align="center">+0.024 [−0.053, 0.100]</td></tr>
+  <tr><td>DINOv2 ViT-S/14</td><td align="center">0.308 (8.4)</td><td align="center">+0.092 [−0.0004, 0.188]</td></tr>
+  <tr><td>R3M ResNet-50</td><td align="center">0.276 (4.9)</td><td align="center">+0.125 [0.086, 0.167]</td></tr>
+  <tr><td>Frame differences</td><td align="center">0.185 (6.9)</td><td align="center">+0.216 [0.134, 0.297]</td></tr>
+  <tr><td>Optical flow (Farnebäck)</td><td align="center">0.141 (2.9)</td><td align="center">+0.260 [0.124, 0.383]</td></tr>
+</table>
+
+<table>
+  <tr><th align="left">Criterion on the wavelet features</th><th align="center">F1</th><th align="center">KTS minus</th><th align="center">Boundary error (frames)</th></tr>
+  <tr><td><b>KTS, penalty-selected (ours)</b></td><td align="center"><b>0.401</b></td><td align="center">–</td><td align="center"><b>16.2</b></td></tr>
+  <tr><td>PELT, own penalty</td><td align="center">0.379</td><td align="center">+0.022 [−0.032, 0.069]</td><td align="center">–</td></tr>
+  <tr><td>TW-FINCH (CVPR 2021), same counts</td><td align="center">0.343</td><td align="center">+0.058 [−0.001, 0.118]</td><td align="center">17.7</td></tr>
+  <tr><td>ABD (CVPR 2022), same counts</td><td align="center">0.338</td><td align="center">+0.063 [0.024, 0.103]</td><td align="center">18.3</td></tr>
+  <tr><td>KTS / TW-FINCH / ABD / uniform with K = 4 given</td><td align="center">0.375 / 0.363 / 0.361 / 0.353</td><td align="center">all intervals include 0</td><td align="center">14.1 / 15.0 / 15.8 / 9.8</td></tr>
+</table>
+
+When the number of subtasks is known, equal-length cuts are never far from a transition on Kitchen (similar subtask
+durations) and reach the lowest mean boundary distance; KTS places most cuts within a few frames but occasionally
+misses one by a whole subtask.
+
 **Robustness checks**
 
 - *Task groups unseen during selection* (`scripts/11_leave_group_out.py`). The 24 groups are split into 4 folds; c and λ
@@ -255,6 +280,9 @@ bash run_all.sh
   <tr><td align="left"><code>13_irl_granularity.py</code></td><td align="left">reward AUC vs number of phases, random-window perturbations, dual phases</td><td align="center">8 min</td></tr>
   <tr><td align="left"><code>14_uvd_sweep_runtime.py</code></td><td align="left">UVD over its settings; CPU time of descriptor, R3M and KTS</td><td align="center">3 min</td></tr>
   <tr><td align="left"><code>15_fig_irl_granularity.py</code></td><td align="left">figure of reward AUC against the number of phases</td><td align="center">&lt;1 min</td></tr>
+  <tr><td align="left"><code>16_foundation_embed.py</code></td><td align="left">DINOv2 ViT-S/14 and CLIP ViT-B/32 embeddings (baselines only)</td><td align="center">90 min</td></tr>
+  <tr><td align="left"><code>17_more_baselines.py</code></td><td align="left">KTS on CLIP, DINOv2, optical flow, frame differences; PELT</td><td align="center">20 min</td></tr>
+  <tr><td align="left"><code>18_action_segmentation_baselines.py</code></td><td align="left">TW-FINCH and ABD; tolerance-free boundary error</td><td align="center">15 min</td></tr>
 </table>
 
 Data go to `./data` unless `WKIRL_DATA` points elsewhere. Using the method on your own frames:
@@ -281,7 +309,7 @@ cuts = segment(sequence_descriptor(frames))   # frames: (N, H, W, 3) uint8 -> li
 
 ```
 wkirl/            descriptor.py  segmentation.py  irl.py  metrics.py  baselines.py  legacy.py
-scripts/          01_download.py ... 15_fig_irl_granularity.py
+scripts/          01_download.py ... 18_action_segmentation_baselines.py
 configs/          selected.json (written by 05)
 results/          CSV and JSON outputs
 assets/           figures and GIFs used in this README

@@ -8,3 +8,5 @@ pillow>=10.0
 matplotlib>=3.8
 torch>=2.1
 torchvision>=0.16
+transformers
+opencv-python
