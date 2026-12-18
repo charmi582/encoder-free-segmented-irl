@@ -1,0 +1,4 @@
+validation,R3M-KTS,c,0.5,lambda,0.8948,val F1,0.2842
+test,"R3M-KTS, own c and lambda",F1,0.2758,mean m,4.93,DWT-KTS minus,"+0.1247 [+0.0860, +0.1669]"
+test,"R3M-KTS, own c, DWT-KTS counts",F1,0.1889,mean m,3.3,DWT-KTS minus,"+0.2116 [+0.1457, +0.2790]"
+test,DWT-KTS,F1,0.4006,mean m,3.3,,

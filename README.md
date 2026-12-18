@@ -130,6 +130,29 @@ AUC of the learned phase-indexed reward (per-phase mean features), same layout; 
   <tr><td align="left">HOG</td><td align="center">0.087</td><td align="center">+0.314 [0.233, 0.392]</td></tr>
 </table>
 
+**Robustness checks**
+
+- *Settings tuned for R3M.* Repeating the validation search on the R3M features selects c = 0.5, λ = 0.89; R3M-KTS
+  then reaches 0.276 at its own counts (4.9 segments), still 0.125 [0.086, 0.167] below DWT-KTS
+  (`scripts/10_r3m_own_selection.py`).
+- *Wavelet part vs the rest of the descriptor.* The 438-D wavelet part stays within 0.05 of the full descriptor in
+  17 of 24 task groups (SD of the difference 0.06); the 63-D histogram/gradient/colour part has a similar mean but
+  is more than 0.1 off in 20 groups (SD 0.30).
+- *Matching tolerance* (`scripts/09_tolerance.py`):
+
+<table>
+  <tr><th width="110" align="center">Tolerance</th><th width="110" align="center">DWT-KTS</th><th width="110" align="center">R3M-KTS</th><th width="110" align="center">Uniform</th><th width="200" align="center">Ours − R3M-KTS</th><th width="200" align="center">Ours − Uniform</th></tr>
+  <tr><td align="center">±2</td><td align="center"><b>0.289</b></td><td align="center">0.102</td><td align="center">0.107</td><td align="center">+0.186 [0.108, 0.271]</td><td align="center">+0.182 [0.103, 0.260]</td></tr>
+  <tr><td align="center">±3</td><td align="center"><b>0.357</b></td><td align="center">0.155</td><td align="center">0.152</td><td align="center">+0.202 [0.127, 0.283]</td><td align="center">+0.205 [0.127, 0.289]</td></tr>
+  <tr><td align="center">±5</td><td align="center"><b>0.401</b></td><td align="center">0.206</td><td align="center">0.215</td><td align="center">+0.194 [0.114, 0.277]</td><td align="center">+0.186 [0.096, 0.282]</td></tr>
+  <tr><td align="center">±7</td><td align="center"><b>0.438</b></td><td align="center">0.277</td><td align="center">0.304</td><td align="center">+0.161 [0.076, 0.248]</td><td align="center">+0.133 [0.020, 0.247]</td></tr>
+  <tr><td align="center">±10</td><td align="center"><b>0.449</b></td><td align="center">0.345</td><td align="center">0.407</td><td align="center">+0.104 [0.002, 0.206]</td><td align="center">+0.042 [−0.082, 0.166]</td></tr>
+  <tr><td align="center">±15</td><td align="center">0.478</td><td align="center">0.436</td><td align="center"><b>0.521</b></td><td align="center">+0.042 [−0.066, 0.154]</td><td align="center">−0.043 [−0.156, 0.072]</td></tr>
+</table>
+
+The lead is largest at strict tolerances: DWT-KTS places its cuts precisely, whereas at ±15 frames (about 7% of a
+demonstration) roughly placed uniform cuts also count as hits.
+
 <details>
 <summary>Changes from the earlier manuscript version (R1)</summary>
 
@@ -137,6 +160,8 @@ AUC of the learned phase-indexed reward (per-phase mean features), same layout; 
   the cap of 20 segments (F1 0.255, uniform at the same counts 0.261; both reproduced exactly by
   `scripts/06_eval_segmentation.py`). Choosing λ on the validation split gives 3.3 segments on average and F1 0.401.
 - **KPCA removed.** KTS already measures similarity with an RBF kernel; the extra KPCA step changes F1 by 0.001.
+- **Optional feedback controller removed** from the method and the overview figure; it was never used in the
+  evaluation.
 - **Per-phase mean reward features** alongside the discounted feature expectation; they are less sensitive to the pace
   of a demonstration (AUC over all negatives +0.017 [0.009, 0.026]).
 
@@ -191,11 +216,13 @@ bash run_all.sh
 <table>
   <tr><th width="300" align="left">Script</th><th width="420" align="left">What it does</th><th width="120" align="center">Time (2 CPU cores)</th></tr>
   <tr><td align="left"><code>03_features.py</code></td><td align="left">wavelet descriptor, raw pixels and HOG for every frame</td><td align="center">9 min</td></tr>
-  <tr><td align="left"><code>04_r3m_embed.py</code></td><td align="left">R3M embeddings of the test frames (baselines only)</td><td align="center">58 min</td></tr>
+  <tr><td align="left"><code>04_r3m_embed.py</code></td><td align="left">R3M embeddings of the validation and test frames (baselines only)</td><td align="center">85 min</td></tr>
   <tr><td align="left"><code>05_select_on_validation.py</code></td><td align="left">grid search on the validation split → <code>configs/selected.json</code></td><td align="center">1 min</td></tr>
   <tr><td align="left"><code>06_eval_segmentation.py</code></td><td align="left">test boundary F1, UVD-matched counts, ablation, R1 reproduction</td><td align="center">9 min</td></tr>
   <tr><td align="left"><code>07_irl_scorer.py</code></td><td align="left">phase-indexed max-margin IRL reward evaluation</td><td align="center">2 min</td></tr>
   <tr><td align="left"><code>08_make_figures.py</code></td><td align="left">figures and GIFs in <code>assets/</code></td><td align="center">1 min</td></tr>
+  <tr><td align="left"><code>09_tolerance.py</code></td><td align="left">boundary F1 at tolerances ±2 to ±15 frames</td><td align="center">&lt;1 min</td></tr>
+  <tr><td align="left"><code>10_r3m_own_selection.py</code></td><td align="left">R3M-KTS with its own validation-selected settings</td><td align="center">&lt;1 min</td></tr>
 </table>
 
 Data go to `./data` unless `WKIRL_DATA` points elsewhere. Using the method on your own frames:
@@ -214,11 +241,12 @@ cuts = segment(sequence_descriptor(frames))   # frames: (N, H, W, 3) uint8 -> li
   <tr><td><code>ablation_test.csv</code>, <code>r1_reproduction.csv</code></td><td>descriptor ablation; the earlier fixed-λ setting</td></tr>
   <tr><td><code>per_episode_f1.csv</code>, <code>cuts_test.json</code></td><td>F1 and cut positions of every test demonstration</td></tr>
   <tr><td><code>irl_scorer.csv</code>, <code>irl_paired.csv</code>, <code>irl_scorer_per_group.csv</code></td><td>IRL reward AUC, paired comparisons, per task group</td></tr>
+  <tr><td><code>tolerance_test.csv</code>, <code>r3m_own_selection.csv</code></td><td>tolerance sensitivity; R3M-KTS with its own settings</td></tr>
 </table>
 
 ```
 wkirl/            descriptor.py  segmentation.py  irl.py  metrics.py  baselines.py  legacy.py
-scripts/          01_download.py ... 08_make_figures.py
+scripts/          01_download.py ... 10_r3m_own_selection.py
 configs/          selected.json (written by 05)
 results/          CSV and JSON outputs
 assets/           figures and GIFs used in this README

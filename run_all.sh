@@ -10,3 +10,5 @@ python 05_select_on_validation.py
 python 06_eval_segmentation.py
 python 07_irl_scorer.py
 python 08_make_figures.py
+python 09_tolerance.py
+python 10_r3m_own_selection.py

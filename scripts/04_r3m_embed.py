@@ -1,4 +1,5 @@
-"""R3M (ResNet-50, frozen) embeddings for the test episodes; used by the R3M-KTS and UVD baselines."""
+"""R3M (ResNet-50, frozen) embeddings for the validation and test episodes; used by the R3M-KTS and UVD
+baselines (validation embeddings let R3M-KTS select its own kernel bandwidth and penalty)."""
 import numpy as np
 import torch
 
@@ -12,7 +13,7 @@ def main():
     out = KITCHEN / "r3m"
     out.mkdir(exist_ok=True)
     model = load_r3m(DATA / "r3m50" / "pytorch_model.bin")
-    for i, m in enumerate(manifest("test")):
+    for i, m in enumerate(manifest("test") + manifest("validation")):
         p = out / f"{m['id']}.npy"
         if p.exists():
             continue
