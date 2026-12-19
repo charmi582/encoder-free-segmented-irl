@@ -1,0 +1,19 @@
+method,precision,recall,mean_predicted_cuts
+DWT-KTS,0.139,0.713,13.04
+CLIP-KTS,0.159,0.507,8.16
+R3M-KTS,0.184,0.756,10.38
+"DWT-KTS, Kitchen settings",0.1,0.099,2.64
+"Uniform, DWT-KTS counts",0.106,0.538,13.04
+"TW-FINCH, DWT-KTS counts",0.106,0.55,13.04
+"ABD, DWT-KTS counts",0.087,0.474,13.88
+"DWT-KTS, K given",0.131,0.131,2.51
+"Uniform, K given",0.234,0.234,2.51
+"TW-FINCH, K given",0.192,0.194,2.56
+"ABD, K given",0.074,0.096,3.5
+"UVD, interval 18",0.116,0.262,5.94
+"DWT-KTS, UVD-18 counts",0.145,0.356,5.94
+"R3M-KTS, UVD-18 counts",0.169,0.437,5.94
+"UVD, interval 3",0.107,0.314,7.57
+"DWT-KTS, UVD-3 counts",0.139,0.421,7.57
+"R3M-KTS, UVD-3 counts",0.181,0.575,7.57
+"Random, DWT-KTS counts",0.081,0.422,13.04

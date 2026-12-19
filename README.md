@@ -227,7 +227,8 @@ means and bootstrap over the 10 tasks.
 </table>
 
 KTS on the wavelet features leads every other training-free criterion and matches CLIP on a CPU alone; R3M-KTS reaches
-the highest F1 on this dataset. Full output: `results/libero_eval.csv`.
+the highest F1 on this dataset. At the same cut counts, DWT-KTS has both a higher precision and a higher recall than
+uniform, random, TW-FINCH and ABD cuts (`results/libero_precision_recall.csv`). Full output: `results/libero_eval.csv`.
 
 <details>
 <summary>Changes from the earlier manuscript version (R1)</summary>
@@ -308,7 +309,7 @@ bash run_all.sh
   <tr><td align="left"><code>17_more_baselines.py</code></td><td align="left">KTS on CLIP, DINOv2, optical flow, frame differences; PELT</td><td align="center">20 min</td></tr>
   <tr><td align="left"><code>18_action_segmentation_baselines.py</code></td><td align="left">TW-FINCH and ABD; tolerance-free boundary error</td><td align="center">15 min</td></tr>
   <tr><td align="left"><code>19_encoder_cost.py</code>, <code>20_own_settings_per_episode.py</code></td><td align="left">CPU time per frame of each encoder; per-episode rows for the figures</td><td align="center">5 min</td></tr>
-  <tr><td align="left"><code>21_libero_prepare.py</code>, <code>22_libero_features.py</code>, <code>23_libero_eval.py</code></td><td align="left">LIBERO-10: download and split, features (wavelet, CLIP, R3M), boundary evaluation</td><td align="center">2.5 h</td></tr>
+  <tr><td align="left"><code>21_libero_prepare.py</code>, <code>22_libero_features.py</code>, <code>23_libero_eval.py</code>, <code>26_libero_precision_recall.py</code></td><td align="left">LIBERO-10: download and split, features (wavelet, CLIP, R3M), boundary evaluation</td><td align="center">2.5 h</td></tr>
   <tr><td align="left"><code>24_paper_figures.py</code>, <code>25_fig_architecture.py</code></td><td align="left">vector figures of the paper in <code>paper_figures/</code></td><td align="center">&lt;1 min</td></tr>
 </table>
 
