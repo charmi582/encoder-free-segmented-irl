@@ -24,3 +24,6 @@ python 19_encoder_cost.py
 python 20_own_settings_per_episode.py
 python 24_paper_figures.py
 python 25_fig_architecture.py
+python 21_libero_prepare.py
+python 22_libero_features.py dwt clip r3m
+python 23_libero_eval.py

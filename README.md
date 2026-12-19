@@ -205,6 +205,30 @@ misses one by a whole subtask, so its mean boundary error (16.2 frames) is simil
 The lead is largest at strict tolerances: DWT-KTS places its cuts precisely, whereas at ±15 frames (about 7% of a
 demonstration) roughly placed uniform cuts also count as hits.
 
+### Second benchmark: LIBERO-10
+
+[LIBERO-10](https://libero-project.github.io) (10 long-horizon tasks, about 50 demonstrations each, fixed third-person
+camera, 128 × 128) with the released per-frame logical-state annotations
+([Hoshipu/libero-logic](https://huggingface.co/datasets/Hoshipu/libero-logic)). Reference cuts are the frames at which
+the annotated state changes (the final change excluded, as on Kitchen). Same protocol as Kitchen: 60 / 20 / 20 split
+per task by a fixed hash, settings selected on the 98 validation demonstrations, 102 test demonstrations, task-equal
+means and bootstrap over the 10 tasks.
+
+<table>
+  <tr><th width="230" align="left">Method</th><th width="70" align="center">F1</th><th width="80" align="center">Segments</th><th width="200" align="center">DWT-KTS minus method</th></tr>
+  <tr><td>DWT-KTS (ours)</td><td align="center">0.231</td><td align="center">14.0</td><td align="center">–</td></tr>
+  <tr><td>CLIP-KTS</td><td align="center">0.236</td><td align="center">9.2</td><td align="center">−0.005 [−0.024, 0.016]</td></tr>
+  <tr><td>R3M-KTS</td><td align="center"><b>0.292</b></td><td align="center">11.4</td><td align="center">−0.061 [−0.091, −0.030]</td></tr>
+  <tr><td>TW-FINCH, DWT-KTS counts</td><td align="center">0.176</td><td align="center">14.0</td><td align="center">+0.055 [0.025, 0.083]</td></tr>
+  <tr><td>ABD, DWT-KTS counts</td><td align="center">0.146</td><td align="center">14.9</td><td align="center">+0.086 [0.062, 0.110]</td></tr>
+  <tr><td>Uniform, DWT-KTS counts</td><td align="center">0.176</td><td align="center">14.0</td><td align="center">+0.055 [0.019, 0.089]</td></tr>
+  <tr><td>Random, DWT-KTS counts</td><td align="center">0.135</td><td align="center">14.0</td><td align="center">+0.096 [0.070, 0.119]</td></tr>
+  <tr><td>UVD, interval 18 / 3</td><td align="center">0.159 / 0.159</td><td align="center">6.9 / 8.6</td><td align="center">DWT-KTS at UVD counts 0.202 / 0.205</td></tr>
+</table>
+
+KTS on the wavelet features leads every other training-free criterion and matches CLIP on a CPU alone; R3M-KTS reaches
+the highest F1 on this dataset. Full output: `results/libero_eval.csv`.
+
 <details>
 <summary>Changes from the earlier manuscript version (R1)</summary>
 
@@ -284,6 +308,7 @@ bash run_all.sh
   <tr><td align="left"><code>17_more_baselines.py</code></td><td align="left">KTS on CLIP, DINOv2, optical flow, frame differences; PELT</td><td align="center">20 min</td></tr>
   <tr><td align="left"><code>18_action_segmentation_baselines.py</code></td><td align="left">TW-FINCH and ABD; tolerance-free boundary error</td><td align="center">15 min</td></tr>
   <tr><td align="left"><code>19_encoder_cost.py</code>, <code>20_own_settings_per_episode.py</code></td><td align="left">CPU time per frame of each encoder; per-episode rows for the figures</td><td align="center">5 min</td></tr>
+  <tr><td align="left"><code>21_libero_prepare.py</code>, <code>22_libero_features.py</code>, <code>23_libero_eval.py</code></td><td align="left">LIBERO-10: download and split, features (wavelet, CLIP, R3M), boundary evaluation</td><td align="center">2.5 h</td></tr>
   <tr><td align="left"><code>24_paper_figures.py</code>, <code>25_fig_architecture.py</code></td><td align="left">vector figures of the paper in <code>paper_figures/</code></td><td align="center">&lt;1 min</td></tr>
 </table>
 
@@ -307,6 +332,7 @@ cuts = segment(sequence_descriptor(frames))   # frames: (N, H, W, 3) uint8 -> li
   <tr><td><code>leave_group_out.csv</code>, <code>multiscale_ablation.csv</code></td><td>unseen-task-group check; multi-scale decomposition ablation</td></tr>
   <tr><td><code>irl_granularity*.csv</code></td><td>reward AUC for 2–20 phases, random-window perturbations, bank without reversed experts</td></tr>
   <tr><td><code>uvd_sweep.csv</code>, <code>runtime.csv</code></td><td>UVD over its settings; CPU time</td></tr>
+  <tr><td><code>libero_eval.csv</code>, <code>libero_cuts_test.json</code></td><td>LIBERO-10 boundary F1, selected settings and cut positions</td></tr>
 </table>
 
 ```
