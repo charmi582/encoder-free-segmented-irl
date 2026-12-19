@@ -1,0 +1,5 @@
+representation,parameters_M,ms_per_frame_cpu_2threads
+2D-DWT descriptor (ours),0.0,7.52
+R3M ResNet-50,23.5,50.35
+DINOv2 ViT-S/14,22.1,59.01
+CLIP ViT-B/32 image encoder,87.8,32.31

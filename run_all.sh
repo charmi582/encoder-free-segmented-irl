@@ -20,3 +20,4 @@ python 15_fig_irl_granularity.py
 python 16_foundation_embed.py
 python 17_more_baselines.py
 python 18_action_segmentation_baselines.py
+python 19_encoder_cost.py

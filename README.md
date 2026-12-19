@@ -23,7 +23,7 @@ learning (IRL) through a phase-indexed reward. Everything runs on a CPU.
   validation data for every representation, KTS on CLIP ViT-B/32, DINOv2 ViT-S/14 and R3M features reaches 0.377, 0.308
   and 0.276; on the wavelet features KTS also beats PELT, TW-FINCH and ABD. At UVD's own counts: 0.326 / 0.333 vs
   0.117 / 0.174 for UVD. The ranking holds for task groups unseen during selection, and other wavelets or multi-scale
-  pyramids work as well. Everything runs on a CPU (≈ 9 ms per frame for the descriptor vs ≈ 55 ms for R3M).
+  pyramids work as well. Everything runs on a CPU, no GPU at any stage: 7.5 ms per frame for the descriptor vs 32 ms (CLIP), 50 ms (R3M) and 59 ms (DINOv2) on two CPU threads (`scripts/19_encoder_cost.py`).
 
 <p align="center"><a href="#segmentation-samples">Samples</a> · <a href="#results">Results</a> · <a href="#baselines">Baselines</a> · <a href="#usage">Usage</a> (<a href="#2-data">data</a>, <a href="#3-run-the-experiments">experiments</a>, <a href="#4-outputs">outputs</a>) · <a href="#citation">Citation</a></p>
 
