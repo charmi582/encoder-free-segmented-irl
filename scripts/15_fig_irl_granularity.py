@@ -2,7 +2,7 @@
 
 Reads results/irl_granularity_per_group.csv (full policy bank). Each line is the mean over the 24
 task groups (each group already averaged over 5 seeds); the band is the 95% bootstrap interval over
-task groups (5,000 draws, seed 582). Dashed line: no segmentation; star: reference cuts, 4 phases.
+task groups (5,000 draws, seed 582). Dashed line: no segmentation; star: reference cuts, 4 phases (reference-based panels only).
 Output: assets/fig_irl_granularity.png
 """
 import collections
@@ -55,8 +55,9 @@ def draw(path):
             ax.plot(x, st[:, 0], color=col, marker=mk, ms=3.5, lw=1.4, label=lab)
         ns = np.mean([d["NoSeg"][g][key] for g in G])
         ax.axhline(ns, color=NOSEG, ls="--", lw=1, label="No segmentation")
-        orc = np.mean([d["Oracle4"][g][key] for g in G])
-        ax.plot([2], [orc], marker="*", ms=9, color=REF, ls="none", label="Reference cuts, 4")
+        if key.startswith("ref"):  # reference cuts are not defined for the random-window perturbations
+            orc = np.mean([d["Oracle4"][g][key] for g in G])
+            ax.plot([2], [orc], marker="*", ms=9, color=REF, ls="none", label="Reference cuts, 4")
         ax.set_xticks(x, [str(n) for n in NS])
         ax.set_xlabel("Number of phases")
         ax.set_title(title, fontsize=8)

@@ -111,8 +111,9 @@ def fig_irl(F15):
             ax.fill_between(x, st[:, 1], st[:, 2], color=col, alpha=0.15, lw=0)
             ax.plot(x, st[:, 0], color=col, marker=mk, ms=3.5, lw=1.4, label=lab)
         ax.axhline(np.mean([d["NoSeg"][g][key] for g in G]), color=F15.NOSEG, ls="--", lw=1, label="No segmentation")
-        ax.plot([2], [np.mean([d["Oracle4"][g][key] for g in G])], marker="*", ms=9, color=F15.REF, ls="none",
-                label="Reference cuts, 4")
+        if key.startswith("ref"):  # reference cuts are not defined for the random-window perturbations
+            ax.plot([2], [np.mean([d["Oracle4"][g][key] for g in G])], marker="*", ms=9, color=F15.REF, ls="none",
+                    label="Reference cuts, 4")
         ax.set_xticks(x, [str(n) for n in F15.NS])
         ax.set_title(f"({'abcd'[j]}) {titles[j]}")
         ax.set_ylim(0.4, 1.05)

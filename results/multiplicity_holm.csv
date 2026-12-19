@@ -1,0 +1,29 @@
+family,comparison,alternative_F1,proposed_minus_alternative,ci_lo,ci_hi,p_unadjusted,p_holm,significant_after_holm
+Table 2 (representations),"CLIP ViT-B/32, own settings",0.3769,0.0236,-0.053,0.1001,0.5463,0.5463,False
+Table 2 (representations),"DINOv2 ViT-S/14, own settings",0.3081,0.0924,-0.0004,0.188,0.0524,0.1048,False
+Table 2 (representations),"R3M ResNet-50, own settings",0.2758,0.1248,0.086,0.1669,0.0004,0.0028,True
+Table 2 (representations),"Frame differences, own settings",0.1849,0.2156,0.1336,0.2972,0.0004,0.0028,True
+Table 2 (representations),"Optical flow, own settings",0.141,0.2596,0.1244,0.3832,0.0008,0.0028,True
+Table 2 (representations),Uniform cuts,0.2145,0.1861,0.0956,0.2819,0.0004,0.0028,True
+Table 2 (representations),Random cuts,0.1201,0.2805,0.2066,0.3544,0.0004,0.0028,True
+Table 3 (criteria),"PELT, own penalty",0.3786,0.0219,-0.0315,0.069,0.3915,1.0,False
+Table 3 (criteria),TW-FINCH,0.3428,0.0578,-0.0006,0.1179,0.0536,0.2679,False
+Table 3 (criteria),ABD,0.3375,0.0631,0.0241,0.1032,0.0024,0.0144,True
+Table 3 (criteria),Uniform cuts,0.2145,0.1861,0.0956,0.2819,0.0004,0.0028,True
+Table 3 (criteria),"TW-FINCH, K=4",0.3625,0.0125,-0.0442,0.0699,0.6595,1.0,False
+Table 3 (criteria),"ABD, K=4",0.3612,0.0138,-0.0433,0.0694,0.6211,1.0,False
+Table 3 (criteria),"Uniform cuts, K=4",0.353,0.022,-0.0741,0.1276,0.6695,1.0,False
+Table 6 (descriptors),Wavelet subband statistics only,0.3968,0.0038,-0.0169,0.03,0.8286,1.0,False
+Table 6 (descriptors),"Histograms, gradient and color moments only",0.3903,0.0103,-0.1083,0.1271,0.871,1.0,False
+Table 6 (descriptors),Proposed + KPCA,0.3994,0.0012,-0.0069,0.0104,0.9282,1.0,False
+Table 6 (descriptors),Proposed + temporal differences,0.3499,0.0507,0.0056,0.0964,0.03,0.3299,False
+Table 6 (descriptors),Raw pixels 16x16,0.1805,0.2201,0.1265,0.3198,0.0004,0.0056,True
+Table 6 (descriptors),HOG,0.0868,0.3137,0.2331,0.3921,0.0004,0.0056,True
+Table 6 (descriptors),Haar wavelet,0.4266,-0.026,-0.0811,0.022,0.3335,1.0,False
+Table 6 (descriptors),db2 wavelet,0.3765,0.0241,-0.032,0.0759,0.3843,1.0,False
+Table 6 (descriptors),sym4 wavelet,0.4474,-0.0468,-0.1,0.0061,0.0804,0.8038,False
+Table 6 (descriptors),coif1 wavelet,0.435,-0.0344,-0.0973,0.0279,0.2739,1.0,False
+Table 6 (descriptors),bior2.2 wavelet,0.4434,-0.0428,-0.1054,0.0147,0.1616,1.0,False
+Table 6 (descriptors),Laplacian pyramid,0.4407,-0.0401,-0.1031,0.0221,0.2084,1.0,False
+Table 6 (descriptors),Gaussian derivatives,0.4466,-0.046,-0.1209,0.0213,0.1948,1.0,False
+Table 6 (descriptors),Raw pixels 32x32,0.1833,0.2172,0.1248,0.3145,0.0004,0.0056,True

@@ -1,0 +1,9 @@
+comparison,metric,difference,ci_lo,ci_hi,groups_higher,groups_lower
+KTS-lambda - Uniform3,ref swap,-0.0948,-0.1765,-0.0245,8,15
+KTS-lambda - Uniform3,ref pace vs swap,-0.0206,-0.0736,0.0327,11,13
+KTS-lambda - Uniform3,rand swap,-0.1652,-0.2251,-0.1051,3,20
+KTS-lambda - Uniform3,rand pace vs rand swap,-0.1124,-0.1674,-0.059,5,17
+KTS-lambda - Uniform4,ref swap,-0.1351,-0.2168,-0.0656,4,17
+KTS-lambda - Uniform4,ref pace vs swap,-0.0698,-0.1207,-0.0209,9,14
+KTS-lambda - Uniform4,rand swap,-0.1958,-0.2575,-0.1355,1,23
+KTS-lambda - Uniform4,rand pace vs rand swap,-0.1356,-0.185,-0.0887,4,19
