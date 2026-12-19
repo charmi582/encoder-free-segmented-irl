@@ -22,6 +22,7 @@ from wkirl.segmentation import median_gamma, sq_dists, zscore
 
 ASSETS = ROOT / "assets"
 OURS, R3M, UNI, RND, UVD, REF = "#2E5C9A", "#8E6BB5", "#8A8A8A", "#BDBDBD", "#B5824A", "#1F1F1F"
+ENC = "#6B8E6B"
 TRACK = [("Reference", REF), ("DWT-KTS (ours)", OURS), ("R3M-KTS", R3M), ("Uniform", UNI)]
 
 
@@ -78,14 +79,20 @@ def fig_segmentation(P):
     u18 = next(s for s in sets if s.startswith("UVD interval 18"))
     u3 = next(s for s in sets if s.startswith("UVD interval 3"))
     abl = next(s for s in sets if s.startswith("ablation"))
-    fig = plt.figure(figsize=(6.4, 7.4))
-    gs = fig.add_gridspec(3, 1, height_ratios=[4, 6, 7], hspace=0.6)
+    own = "own validation-selected settings"
+    fig = plt.figure(figsize=(6.4, 8.4))
+    gs = fig.add_gridspec(3, 1, height_ratios=[8, 6, 7], hspace=0.55)
     a = fig.add_subplot(gs[0])
-    items = [("DWT-KTS (ours)", *P[(sel, "DWT-KTS (ours)")], OURS, "o"),
-             ("R3M-KTS", *P[(sel, "R3M-KTS")], R3M, "s"),
-             ("Uniform", *P[(sel, "Uniform")], UNI, "D"),
-             ("Random", *P[(sel, "Random (1000 draws)")], RND, "v")]
-    dotplot(a, items, "Penalty-selected segment counts", "Boundary F1 (±5 frames)", xlim=(-0.03, 1.03))
+    items = [("DWT-KTS (ours)", *P[(own, "DWT-KTS (ours)")], OURS, "o"),
+             ("CLIP-KTS", *P[(own, "CLIP ViT-B/32-KTS")], ENC, "s"),
+             ("DINOv2-KTS", *P[(own, "DINOv2 ViT-S/14-KTS")], ENC, "p"),
+             ("R3M-KTS", *P[(own, "R3M ResNet-50-KTS")], R3M, "s"),
+             ("Frame differences-KTS", *P[(own, "Frame differences-KTS")], UNI, "<"),
+             ("Optical flow-KTS", *P[(own, "Optical flow-KTS")], UNI, ">"),
+             ("Uniform, DWT-KTS counts", *P[(sel, "Uniform")], UNI, "D"),
+             ("Random, DWT-KTS counts", *P[(sel, "Random (1000 draws)")], RND, "v")]
+    dotplot(a, items, "Each representation with its own validation-selected settings",
+            "Boundary F1 (±5 frames)", xlim=(-0.03, 1.03))
     b = fig.add_subplot(gs[1])
     items = []
     for s, tag in ((u18, "18"), (u3, "3")):

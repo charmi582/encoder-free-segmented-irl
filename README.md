@@ -164,8 +164,8 @@ single-scale raw pixels do not.
 
 <table>
   <tr><th align="left">Criterion on the wavelet features</th><th align="center">F1</th><th align="center">KTS minus</th><th align="center">Boundary error (frames)</th></tr>
-  <tr><td><b>KTS, penalty-selected (ours)</b></td><td align="center"><b>0.401</b></td><td align="center">–</td><td align="center"><b>16.2</b></td></tr>
-  <tr><td>PELT, own penalty</td><td align="center">0.379</td><td align="center">+0.022 [−0.032, 0.069]</td><td align="center">–</td></tr>
+  <tr><td><b>KTS, penalty-selected (ours)</b></td><td align="center"><b>0.401</b></td><td align="center">–</td><td align="center">16.2</td></tr>
+  <tr><td>PELT, own penalty</td><td align="center">0.379</td><td align="center">+0.022 [−0.032, 0.069]</td><td align="center">15.6</td></tr>
   <tr><td>TW-FINCH (CVPR 2021), same counts</td><td align="center">0.343</td><td align="center">+0.058 [−0.001, 0.118]</td><td align="center">17.7</td></tr>
   <tr><td>ABD (CVPR 2022), same counts</td><td align="center">0.338</td><td align="center">+0.063 [0.024, 0.103]</td><td align="center">18.3</td></tr>
   <tr><td>KTS / TW-FINCH / ABD / uniform with K = 4 given</td><td align="center">0.375 / 0.363 / 0.361 / 0.353</td><td align="center">all intervals include 0</td><td align="center">14.1 / 15.0 / 15.8 / 9.8</td></tr>
@@ -173,7 +173,7 @@ single-scale raw pixels do not.
 
 When the number of subtasks is known, equal-length cuts are never far from a transition on Kitchen (similar subtask
 durations) and reach the lowest mean boundary distance; KTS places most cuts within a few frames but occasionally
-misses one by a whole subtask.
+misses one by a whole subtask, so its mean boundary error (16.2 frames) is similar to PELT (15.6) and uniform cuts at the same counts (15.4).
 
 **Robustness checks**
 

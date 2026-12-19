@@ -21,3 +21,4 @@ python 16_foundation_embed.py
 python 17_more_baselines.py
 python 18_action_segmentation_baselines.py
 python 19_encoder_cost.py
+python 20_own_settings_per_episode.py
