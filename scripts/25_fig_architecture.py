@@ -64,7 +64,7 @@ b=nxt(10.6); block(b,b+10.6,yc,'2D-DWT','db4, 4 levels')
 b=nxt(S); img(str(IN/'dwt.png'),b,iy,S,S); t(b+S/2,iy-1.9,'13 subbands',fontsize=8.8,color=GREY)
 b=nxt(16.4); block(b,b+16.4,yc,'Wavelet descriptor','6 stats per subband',ours=True,n=1,note='501-D, no training')
 b=nxt(3.0); img(str(IN/'desc.png'),b,iy,3.0,S); t(b+1.5,iy-1.9,r'$\phi_t\in\mathbb{R}^{501}$',fontsize=8.8,color=GREY)
-b=nxt(10.6); block(b,b+10.6,yc,'RBF kernel',r'z-score, $\gamma$')
+b=nxt(10.6); block(b,b+10.6,yc,'RBF kernel',r'z-score, $\beta$')
 b=nxt(S); img(str(IN/'kernel.png'),b,iy,S,S); t(b+S/2,iy-1.9,r'kernel $K$',fontsize=8.8,color=GREY)
 x0k=x+1.0; b=x0k; x=b+19.6
 # stacked: white KTS DP (top) -> blue penalty selection (bottom)
@@ -108,7 +108,7 @@ t((sx0+sx1)/2,ty-1.8,r'segments, phase label $q_t$',fontsize=8.8,color=GREY)
 # arrow from A's segmented kernel down to segments
 arrow((SEGX,iy-3.1),(SEGX,sy+1.5))
 arrow((sx0-0.2,yb),(69.4,yb))
-block(53.0,69.4,yb,'Phase indexing',r'$\Psi_t=e_{q_t}\otimes f_t$',ours=True,n=3,note='per-phase weights')
+block(53.0,69.4,yb,'Phase indexing',r'$g_t=e_{q_t}\otimes f_t$',ours=True,n=3,note='per-phase weights')
 arrow((53.0,yb),(51.6,yb))
 # Psi_t vector
 vx0=39.4; cw=2.6; cg=0.3; cy=yb+0.4
@@ -117,7 +117,7 @@ for k in range(NS):
     x=vx0+k*(cw+cg); act=(k==1)
     ax.add_patch(Rectangle((x,cy),cw,2.2,fc=(cols[2] if act else 'white'),alpha=(0.6 if act else 1),ec='#7a7a7a',lw=0.6,zorder=4))
 t(vx0+1.5*(cw+cg)-cg/2,cy+3.2,r'$q_t$',fontsize=7.6,color=GREY)
-t(vx0+NS/2*(cw+cg)-cg/2,cy-1.7,r'$\Psi_t$: only $q_t$ active',fontsize=8.8,color=GREY)
+t(vx0+NS/2*(cw+cg)-cg/2,cy-1.7,r'$g_t$: only $q_t$ active',fontsize=8.8,color=GREY)
 t(vx0+NS/2*(cw+cg)-cg/2,cy-4.0,r'$\Delta_k$ kept per phase',fontsize=8.8,color=GREY)
 arrow((vx0-0.2,yb),(37.6,yb))
 block(20.4,37.6,yb,'Max-margin IRL',r'policy bank')
