@@ -5,6 +5,7 @@ assets/fig_irl.png           AUC of the phase-indexed IRL reward under each segm
 assets/fig_example.png       one test demonstration: subtask frames, cut tracks and the frame kernel
 assets/demo/*.gif            test demonstrations played with the cut tracks and a moving playhead
 """
+from decimal import Decimal, ROUND_HALF_UP
 import collections
 import csv
 import json
@@ -61,7 +62,7 @@ def dotplot(ax, items, title, xlabel, chance=None, xlim=None):
         ax.scatter(gm, y + rng.uniform(-0.18, 0.18, len(gm)), s=6, color=col, alpha=0.35, lw=0, zorder=2)
         ax.plot([lo, hi], [y, y], color=col, lw=2.2, solid_capstyle="butt", zorder=3)
         ax.scatter([mean], [y], s=34, color=col, marker=mk, edgecolor="white", lw=0.6, zorder=4)
-        ax.text(1.01, y, f"{mean:.3f}", va="center", fontsize=7, color="#3A3A3A", transform=ax.get_yaxis_transform())
+        ax.text(1.01, y, str(Decimal(repr(round(float(mean), 4))).quantize(Decimal("0.001"), rounding=ROUND_HALF_UP)), va="center", fontsize=7, color="#3A3A3A", transform=ax.get_yaxis_transform())
     ax.set_yticks(range(len(items)))
     ax.set_yticklabels([it[0] for it in items][::-1])
     if chance is not None:
