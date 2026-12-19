@@ -28,3 +28,4 @@ python 21_libero_prepare.py
 python 22_libero_features.py dwt clip r3m
 python 23_libero_eval.py
 python 26_libero_precision_recall.py
+python 27_kitchen_precision_recall.py

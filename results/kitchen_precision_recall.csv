@@ -1,0 +1,10 @@
+criterion,precision,recall,boundary_error_KTS_minus,ci_lo,ci_hi
+DWT-KTS (proposed),0.471,0.356,0.0,0.0,0.0
+PELT on DWT,0.389,0.376,0.54,-0.78,1.88
+TW-FINCH on DWT,0.395,0.307,-1.51,-2.98,0.04
+ABD on DWT,0.398,0.3,-2.13,-3.69,-0.61
+Uniform,0.24,0.203,0.78,-1.28,2.91
+"DWT-KTS, K=4",0.375,0.375,0.0,0.0,0.0
+"TW-FINCH on DWT, K=4",0.362,0.362,-0.88,-2.37,0.44
+"ABD on DWT, K=4",0.357,0.369,-1.7,-3.1,-0.39
+"Uniform, K=4",0.353,0.353,4.32,2.17,6.32
