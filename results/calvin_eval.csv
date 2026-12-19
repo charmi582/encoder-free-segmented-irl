@@ -1,0 +1,19 @@
+reference,method,F1,boundary_error_frames,mean_segments,DWT-KTS_minus,ci_lo,ci_hi,clips_DWT_higher,clips_DWT_lower
+object,DWT-KTS,0.1427,18.25,7.43,0.0,0.0,0.0,0,0
+object,CLIP-KTS,0.1793,13.96,17.33,-0.0367,-0.0878,0.0168,9,12
+object,DINOv2-KTS,0.2046,14.08,16.52,-0.062,-0.1087,-0.0175,6,13
+object,R3M-KTS,0.1934,13.67,18.9,-0.0507,-0.0956,-0.0073,6,14
+object,TW-FINCH on DWT,0.169,19.39,7.43,-0.0263,-0.0927,0.0364,3,5
+object,ABD on DWT,0.1093,19.56,7.71,0.0334,-0.0157,0.0845,7,1
+object,"Uniform, DWT-KTS counts",0.1596,16.2,7.43,-0.0169,-0.0593,0.02,2,3
+object,"DWT-KTS, Kitchen settings",0.139,27.72,2.95,0.0037,-0.0629,0.0737,5,8
+object,"Random, DWT-KTS counts (1000 draws)",0.1714,,7.43,-0.0287,-0.0731,0.0158,,
+gripper,DWT-KTS,0.2385,9.1,16.38,0.0,0.0,0.0,0,0
+gripper,CLIP-KTS,0.3363,7.95,17.67,-0.0978,-0.1497,-0.0482,4,17
+gripper,DINOv2-KTS,0.321,7.96,20.0,-0.0825,-0.1421,-0.0294,6,14
+gripper,R3M-KTS,0.2742,8.28,18.0,-0.0356,-0.0825,0.0116,8,10
+gripper,TW-FINCH on DWT,0.2696,8.88,16.38,-0.0311,-0.0939,0.0301,7,9
+gripper,ABD on DWT,0.1477,11.19,16.67,0.0908,0.0341,0.1468,15,4
+gripper,"Uniform, DWT-KTS counts",0.4053,7.23,16.38,-0.1667,-0.2166,-0.1184,0,18
+gripper,"DWT-KTS, Kitchen settings",0.0454,25.21,2.95,0.1932,0.1142,0.2675,17,1
+gripper,"Random, DWT-KTS counts (1000 draws)",0.2842,,16.38,-0.0456,-0.1037,0.0082,,

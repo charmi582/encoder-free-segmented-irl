@@ -22,3 +22,8 @@ python 17_more_baselines.py
 python 18_action_segmentation_baselines.py
 python 19_encoder_cost.py
 python 20_own_settings_per_episode.py
+python 21_calvin_prepare.py    # needs data/calvin/raw/calvin_debug_dataset (see README)
+python 22_calvin_features.py
+python 23_calvin_eval.py
+python 24_paper_figures.py
+python 25_fig_architecture.py

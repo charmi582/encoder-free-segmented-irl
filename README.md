@@ -205,6 +205,30 @@ misses one by a whole subtask, so its mean boundary error (16.2 frames) is simil
 The lead is largest at strict tolerances: DWT-KTS places its cuts precisely, whereas at ±15 frames (about 7% of a
 demonstration) roughly placed uniform cuts also count as hits.
 
+### Second benchmark: CALVIN play recordings
+
+The official [CALVIN](https://github.com/mees/calvin) debug split (two continuous play recordings in environment D,
+fixed static camera, 2,771 + 1,675 frames) is cut into 21 non-overlapping clips of 200 frames. References come from
+the recorded states: **object-state events** (completion of a change of the door, drawer, button, switch, lights or
+a block; 2.8 per clip) and **gripper events** (each change of the gripper command; 4.9 per clip). Settings are
+selected on one recording and applied to the other (two folds), separately for each reference type.
+
+<table>
+  <tr><th width="230" align="left">Method</th><th width="100" align="center">F1, object</th><th width="100" align="center">F1, gripper</th></tr>
+  <tr><td>DWT-KTS (ours)</td><td align="center">0.143</td><td align="center">0.239</td></tr>
+  <tr><td>CLIP-KTS</td><td align="center">0.179</td><td align="center">0.336</td></tr>
+  <tr><td>DINOv2-KTS</td><td align="center">0.205</td><td align="center">0.321</td></tr>
+  <tr><td>R3M-KTS</td><td align="center">0.193</td><td align="center">0.274</td></tr>
+  <tr><td>TW-FINCH on DWT</td><td align="center">0.169</td><td align="center">0.270</td></tr>
+  <tr><td>ABD on DWT</td><td align="center">0.109</td><td align="center">0.148</td></tr>
+  <tr><td>Uniform, DWT-KTS counts</td><td align="center">0.160</td><td align="center"><b>0.405</b></td></tr>
+  <tr><td>Random, DWT-KTS counts</td><td align="center">0.171</td><td align="center">0.284</td></tr>
+</table>
+
+On continuous play data, no representation is clearly above random cuts against object-state references, and the
+nearly regular gripper rhythm (median 37–39 frames) favours equal-length cuts. The method is suited to demonstrations
+made of discrete subtasks that each leave a visible change in the scene, as in FrankaKitchen.
+
 <details>
 <summary>Changes from the earlier manuscript version (R1)</summary>
 
@@ -248,6 +272,7 @@ Python ≥ 3.10. No GPU is needed; PyTorch is used only for the R3M baseline.
 <table>
   <tr><th width="210" align="left">Data set</th><th width="170" align="center">Source</th><th width="90" align="center">Size</th><th width="70" align="center">Dev</th><th width="70" align="center">Val</th><th width="70" align="center">Test</th><th width="160" align="center">Task groups</th></tr>
   <tr><td align="left">FrankaKitchen demonstrations</td><td align="center"><a href="https://huggingface.co/datasets/zcczhang/UVD">zcczhang/UVD</a></td><td align="center">10.9 GB</td><td align="center">300</td><td align="center">100</td><td align="center">113</td><td align="center">24 (4 subtasks each)</td></tr>
+  <tr><td align="left">CALVIN debug recordings</td><td align="center"><a href="http://calvin.cs.uni-freiburg.de/dataset/calvin_debug_dataset.zip">calvin_debug_dataset.zip</a></td><td align="center">1.3 GB</td><td align="center" colspan="2">2 recordings (folds)</td><td align="center">21 clips</td><td align="center">play data</td></tr>
 </table>
 
 ```bash
@@ -283,6 +308,11 @@ bash run_all.sh
   <tr><td align="left"><code>16_foundation_embed.py</code></td><td align="left">DINOv2 ViT-S/14 and CLIP ViT-B/32 embeddings (baselines only)</td><td align="center">90 min</td></tr>
   <tr><td align="left"><code>17_more_baselines.py</code></td><td align="left">KTS on CLIP, DINOv2, optical flow, frame differences; PELT</td><td align="center">20 min</td></tr>
   <tr><td align="left"><code>18_action_segmentation_baselines.py</code></td><td align="left">TW-FINCH and ABD; tolerance-free boundary error</td><td align="center">15 min</td></tr>
+  <tr><td align="left"><code>19_encoder_cost.py</code>, <code>20_own_settings_per_episode.py</code></td><td align="left">CPU time per frame of each encoder; per-episode rows for the figures</td><td align="center">5 min</td></tr>
+  <tr><td align="left"><code>21_calvin_prepare.py</code></td><td align="left">CALVIN debug recordings → 128 × 128 frames, object states, gripper commands</td><td align="center">&lt;1 min</td></tr>
+  <tr><td align="left"><code>22_calvin_features.py</code></td><td align="left">wavelet descriptor, R3M, DINOv2 and CLIP features of the CALVIN frames</td><td align="center">12 min</td></tr>
+  <tr><td align="left"><code>23_calvin_eval.py</code></td><td align="left">CALVIN boundary evaluation (two folds across recordings)</td><td align="center">&lt;1 min</td></tr>
+  <tr><td align="left"><code>24_paper_figures.py</code>, <code>25_fig_architecture.py</code></td><td align="left">vector figures of the paper in <code>paper_figures/</code></td><td align="center">&lt;1 min</td></tr>
 </table>
 
 Data go to `./data` unless `WKIRL_DATA` points elsewhere. Using the method on your own frames:
@@ -305,11 +335,13 @@ cuts = segment(sequence_descriptor(frames))   # frames: (N, H, W, 3) uint8 -> li
   <tr><td><code>leave_group_out.csv</code>, <code>multiscale_ablation.csv</code></td><td>unseen-task-group check; multi-scale decomposition ablation</td></tr>
   <tr><td><code>irl_granularity*.csv</code></td><td>reward AUC for 2–20 phases, random-window perturbations, bank without reversed experts</td></tr>
   <tr><td><code>uvd_sweep.csv</code>, <code>runtime.csv</code></td><td>UVD over its settings; CPU time</td></tr>
+  <tr><td><code>calvin_eval.csv</code>, <code>calvin_clips.json</code></td><td>CALVIN boundary F1, boundary error, selected settings, cuts and references of every clip</td></tr>
 </table>
 
 ```
-wkirl/            descriptor.py  segmentation.py  irl.py  metrics.py  baselines.py  legacy.py
-scripts/          01_download.py ... 18_action_segmentation_baselines.py
+wkirl/            descriptor.py  segmentation.py  irl.py  metrics.py  baselines.py  legacy.py  calvin_events.py  safe_npy.py
+scripts/          01_download.py ... 25_fig_architecture.py
+paper_figures/    vector figures of the paper (PDF)
 configs/          selected.json (written by 05)
 results/          CSV and JSON outputs
 assets/           figures and GIFs used in this README
